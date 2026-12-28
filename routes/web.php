@@ -26,11 +26,13 @@ Route::middleware(Installed::class)->group(function () {
             return back()->withErrors('Invalid email or password.');
         }
         $r->session()->regenerate();
+        // Bind the session immediately, even if the browser never follows the redirect.
+        $r->session()->put('password_hash_'.Auth::getDefaultDriver(), Auth::guard()->hashPasswordForCookie($r->user()->getAuthPassword()));
         Entry::audit('Signed in');
 
         return redirect('/admin');
     })->middleware('throttle:5,1,login');
-    Route::prefix('admin')->middleware(['auth', 'can:manage'])->group(function () {
+    Route::prefix('admin')->middleware(['auth', 'auth.session', 'can:manage'])->group(function () {
         Route::post('logout', function (Request $r) {
             Auth::logout();
             $r->session()->invalidate();
@@ -52,7 +54,7 @@ Route::middleware(Installed::class)->group(function () {
         Route::post('{table}/{id?}', [Admin::class, 'save']);
         Route::delete('{table}/{id}', [Admin::class, 'remove']);
     });
-    Route::get('asset/{table}/{id}/{field}', [Site::class, 'asset']);
+    Route::get('asset/{table}/{id}/{field}', [Site::class, 'asset'])->middleware('auth.session');
     Route::get('sitemap.xml', [Site::class, 'map']);
     Route::get('robots.txt', fn () => response("User-agent: *\nDisallow: /admin\nSitemap: ".view()->shared('settings')->public_url.'/sitemap.xml', 200, ['Content-Type' => 'text/plain']));
     Route::get('medicines/{id}/{slug}', [Site::class, 'detail']);
