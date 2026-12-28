@@ -40,7 +40,7 @@ PharmaComply is free and open source. Each pharmacy hosts its own website, datab
 
 | Start here | What you get |
 | --- | --- |
-| [Download PharmaComply ZIP](https://github.com/mynkdev-21/PharmaComply/archive/refs/heads/main.zip) | Current `main` source with compiled CSS and JavaScript. Install PHP dependencies with Composer. |
+| [Download PharmaComply ZIP](https://github.com/mynkdev-21/PharmaComply/archive/refs/tags/v1.0.2.zip) | `v1.0.2` source with compiled CSS and JavaScript. Install PHP dependencies with Composer. |
 | [Shared hosting and cPanel](SHARED-HOSTING.md) | File placement, domain configuration and browser approval. Prepare dependencies locally if the host lacks Composer. |
 | [Apache and Nginx](INSTALLATION.md) | Web server configuration, permissions and upgrade steps. |
 
@@ -49,7 +49,7 @@ PharmaComply is free and open source. Each pharmacy hosts its own website, datab
 Use PHP 8.2+, Composer 2 and a **new, empty MySQL 8 database**. Check the [required extensions](#requirements) first.
 
 ```sh
-git clone https://github.com/mynkdev-21/PharmaComply.git
+git clone --branch v1.0.2 --single-branch https://github.com/mynkdev-21/PharmaComply.git
 cd PharmaComply
 composer install --no-dev --optimize-autoloader
 composer check-platform-reqs --no-dev

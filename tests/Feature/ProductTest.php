@@ -64,6 +64,11 @@ class ProductTest extends PharmacyCase
         }
     }
 
+    public function test_patch_version(): void
+    {
+        $this->assertSame('1.0.2', config('app.version'));
+    }
+
     public function test_retired_downloads_return_404_before_and_after_setup(): void
     {
         $this->assertFalse(app('router')->has('product.download'));

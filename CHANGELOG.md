@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
+
+- No database migration is required. Behind a reverse proxy, configure `TRUSTED_PROXIES` as described in [INSTALLATION.md](INSTALLATION.md).
+- Update egulias/email-validator to 4.0.7 and league/commonmark to 2.12.0 for security fixes.
+- Remove obsolete 1.0.0-rc.2 ZIP and checksum downloads. Correct the application version and add PHP 8.2 and 8.3 CI for the 1.0.x branch.
 
 - Reject invalid public and admin medicine filters with HTTP 422 before querying or rendering the list.
 
