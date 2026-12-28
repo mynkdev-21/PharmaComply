@@ -88,6 +88,11 @@ class Admin
     public function index(Request $r, $table, $id = null)
     {
         $q = E::rows($table);
+        abort_if(validator($r->all(), [
+            'q' => 'nullable|string|max:120',
+            'manufacturer' => 'nullable|string|max:120',
+            'category_id' => 'nullable|integer',
+        ])->fails(), 422, 'Invalid list filters.');
         $fields = E::fields($table);
         $single = in_array($table, E::SINGLE);
         $readonly = in_array($table, self::READ);
