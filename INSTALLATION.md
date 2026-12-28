@@ -12,7 +12,21 @@ Use a dedicated vhost, a valid TLS certificate, HTTPS redirects and a PHP worker
 
 Terminate TLS at the web server or a controlled reverse proxy and redirect all public HTTP requests there. Production issues Secure cookies by default except for direct loopback requests with a local hostname. Set SESSION_SECURE_COOKIE=true on production hosts to enforce Secure even on loopback. Direct HTTPS always uses Secure. The session cookie is HttpOnly and SameSite=Lax by default. Strict is available with SESSION_SAME_SITE=strict.
 
-For TLS termination upstream set TRUSTED_PROXIES to a comma-separated list of exact proxy IP addresses. Leave it empty for direct HTTPS. Wildcards, networks and hostnames are ignored. The application trusts only X-Forwarded-Proto from named peers. Strip client-supplied forwarding headers and set X-Forwarded-Proto from the actual incoming protocol. Preserve the validated public Host. Restrict direct backend access. IP-based login limits see the proxy address unless your web server safely resolves client addresses. Test login behind your actual proxy and check the session cookie in browser developer tools.
+### Trusted reverse proxies
+
+Leave `TRUSTED_PROXIES` empty when PHP sees the client directly. Otherwise list the exact trusted proxy addresses or IPv4/IPv6 CIDRs, separated by commas. Wildcards, /0 routes, hostnames and malformed entries are ignored. Only X-Forwarded-For and X-Forwarded-Proto are trusted from these peers. Restrict direct origin access and preserve the validated public Host. Login limits are 5 attempts per trimmed, lowercased email and client IP and 20 attempts per client IP each minute.
+
+- **Nginx terminating HTTPS** — When Nginx proxies to a local HTTP backend over loopback, use `TRUSTED_PROXIES=127.0.0.1,::1`. Overwrite incoming forwarding headers using the following directives in the proxy location. With direct FastCGI and a correct client REMOTE_ADDR, leave the setting empty.
+- **Cloudflare directly at the origin** — Restrict ingress to the [current Cloudflare IP ranges](https://www.cloudflare.com/ips/). Set the comma-separated IPv4 and IPv6 CIDRs from those lists as trusted peers and keep both lists synchronized. Use Full (strict) TLS.
+- **Cloudflare → Nginx → application** — Follow [Cloudflare's visitor IP guide](https://developers.cloudflare.com/support/troubleshooting/restoring-visitor-ips/restoring-original-visitor-ips/) and the [Nginx real IP module](https://nginx.org/en/docs/http/ngx_http_realip_module.html). Configure `set_real_ip_from` for each current Cloudflare range and `real_ip_header CF-Connecting-IP;`. Forward the resolved client address as below and trust only the Nginx peers in Laravel.
+
+```nginx
+proxy_set_header Host $host;
+proxy_set_header X-Forwarded-For $remote_addr;
+proxy_set_header X-Forwarded-Proto $scheme;
+```
+
+Clear cached configuration after changes. Test from two client IPs and verify the session cookie is Secure.
 
 ## Production checklist
 

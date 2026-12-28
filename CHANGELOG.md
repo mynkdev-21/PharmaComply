@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Respect client addresses only from configured proxy IPs and CIDRs. Apply separate login limits per email and IP pair and per IP.
+
 - Revoke other administrator sessions on password changes. Keep the current login and preserve other sessions after profile-only edits. Sessions created before this update require one new login.
 
 ## 1.0.1

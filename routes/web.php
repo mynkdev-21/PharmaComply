@@ -31,7 +31,7 @@ Route::middleware(Installed::class)->group(function () {
         Entry::audit('Signed in');
 
         return redirect('/admin');
-    })->middleware('throttle:5,1,login');
+    })->middleware('throttle:login');
     Route::prefix('admin')->middleware(['auth', 'auth.session', 'can:manage'])->group(function () {
         Route::post('logout', function (Request $r) {
             Auth::logout();
