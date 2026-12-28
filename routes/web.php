@@ -16,7 +16,6 @@ Route::middleware(Installed::class)->group(function () {
     Route::get('/', [Site::class, 'show'])->name('pharmacy.home');
     Route::redirect('pharmacy', '/', 301);
     Route::redirect('home', '/', 301);
-    Route::get('downloads/{file}', [Product::class, 'download'])->name('product.download');
     Route::get('docs/{document}', [Product::class, 'document'])->name('product.document');
     Route::get('previews/{image}.png', [Product::class, 'preview'])->name('product.preview');
 
@@ -26,11 +25,13 @@ Route::middleware(Installed::class)->group(function () {
             return back()->withErrors('Invalid email or password.');
         }
         $r->session()->regenerate();
+        // Bind the session immediately, even if the browser never follows the redirect.
+        $r->session()->put('password_hash_'.Auth::getDefaultDriver(), Auth::guard()->hashPasswordForCookie($r->user()->getAuthPassword()));
         Entry::audit('Signed in');
 
         return redirect('/admin');
-    })->middleware('throttle:5,1,login');
-    Route::prefix('admin')->middleware(['auth', 'can:manage'])->group(function () {
+    })->middleware('throttle:login');
+    Route::prefix('admin')->middleware(['auth', 'auth.session', 'can:manage'])->group(function () {
         Route::post('logout', function (Request $r) {
             Auth::logout();
             $r->session()->invalidate();
@@ -52,7 +53,7 @@ Route::middleware(Installed::class)->group(function () {
         Route::post('{table}/{id?}', [Admin::class, 'save']);
         Route::delete('{table}/{id}', [Admin::class, 'remove']);
     });
-    Route::get('asset/{table}/{id}/{field}', [Site::class, 'asset']);
+    Route::get('asset/{table}/{id}/{field}', [Site::class, 'asset'])->middleware('auth.session');
     Route::get('sitemap.xml', [Site::class, 'map']);
     Route::get('robots.txt', fn () => response("User-agent: *\nDisallow: /admin\nSitemap: ".view()->shared('settings')->public_url.'/sitemap.xml', 200, ['Content-Type' => 'text/plain']));
     Route::get('medicines/{id}/{slug}', [Site::class, 'detail']);

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuthenticateSession;
 use App\Http\Middleware\SessionSecurity;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -14,7 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_PROTO);
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_FOR);
+        $middleware->alias(['auth.session' => AuthenticateSession::class]);
         $middleware->append(SessionSecurity::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

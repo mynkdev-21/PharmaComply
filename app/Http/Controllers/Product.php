@@ -6,11 +6,9 @@ use Illuminate\Support\Str;
 
 class Product
 {
-    public const ARCHIVE = 'PharmaComply-1.0.0-rc.2-ui.zip';
-
     private const IMAGES = ['admin', 'dark', 'classic', 'mobile', 'welcome'];
 
-    // Only these reviewed documents and release artifacts are public.
+    // Only these reviewed documents and preview images are public.
     private const GUIDES = [
         'start' => ['README.md', 'Product overview', 'book-open'],
         'shared-hosting' => ['SHARED-HOSTING.md', 'Shared hosting & cPanel', 'server'],
@@ -23,18 +21,6 @@ class Product
         'data' => ['DATABASE.md', 'Data & CSV formats', 'database'],
         'themes' => ['THEME-DEVELOPMENT.md', 'Theme development', 'palette'],
     ];
-
-    public function download(string $file)
-    {
-        abort_unless(in_array($file, [self::ARCHIVE, self::ARCHIVE.'.sha256'], true), 404);
-        $path = base_path('dist/'.$file);
-        abort_unless(is_file($path) && ! is_link($path), 404);
-
-        return response()->download($path, $file, [
-            'Content-Type' => $file === self::ARCHIVE ? 'application/zip' : 'text/plain',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
-    }
 
     public function preview(string $image)
     {

@@ -42,9 +42,9 @@ $preview=[
 @foreach($nav as $id=>$name)<a href="#{{$id}}">{{$name}}</a>@endforeach
 </nav>
 <a class="pc-get" href="#setup">Get started</a>
-@include('product.cta',['label'=>'Download free'])
+@include('product.cta')
 <details class="pc-menu"><summary aria-label="Navigation menu"><span></span></summary>
-<nav aria-label="Mobile navigation">@foreach($nav as $id=>$name)<a href="#{{$id}}">{{$name}}</a>@endforeach<a href="#download">Download</a></nav>
+<nav aria-label="Mobile navigation">@foreach($nav as $id=>$name)<a href="#{{$id}}">{{$name}}</a>@endforeach<a href="#installation">Installation</a></nav>
 </details>
 </div></header>
 <main id="main">
@@ -59,10 +59,10 @@ $preview=[
 <h1>Pharmacy management.<br><em>Your server. Your control.</em></h1>
 <p>Manage medicines, track stock and expiry dates, and publish your pharmacy website with one open-source application.</p>
 <div class="pc-actions">
-@include('product.cta',['label'=>'Download PharmaComply'])
+@include('product.cta')
 <a class="pc-button secondary" href="#features">Explore features <svg class="lucide" aria-hidden="true"><use href="#pc-arrow-down"/></svg></a>
 </div>
-<div class="pc-version"><a href="#download">v{{config('app.version')}}</a> <span>·</span> Release candidate <span>·</span> <a href="/docs/license">MIT license</a></div>
+<div class="pc-version"><a href="#installation">v{{config('app.version')}}</a> <span>·</span> Release candidate <span>·</span> <a href="/docs/license">MIT license</a></div>
 <figure class="pc-stage">
 <div class="pc-window">
 <div class="pc-chrome"><div><b></b><b></b><b></b></div><span><svg class="lucide" aria-hidden="true"><use href="#pc-lock-keyhole"/></svg> PharmaComply / Dashboard</span><a href="/previews/admin.png" aria-label="Open full-size dashboard screenshot"><svg class="lucide" aria-hidden="true"><use href="#pc-maximize-2"/></svg></a></div>
@@ -99,15 +99,15 @@ $preview=[
 <a class="pc-inline" href="/pharmacy">Visit the pharmacy website <svg class="lucide" aria-hidden="true"><use href="#pc-arrow-up-right"/></svg></a>
 </div></section>
 <section class="pc-wrap pc-section" id="setup">
-<small>How it works</small><h2>From download to daily use.</h2>
+<small>How it works</small><h2>From setup to daily use.</h2>
 <ol class="pc-steps">
 @foreach([
- ['Download','Get the complete release ZIP with PHP dependencies and compiled styles.','/downloads/'.$archive,'Download ZIP'],
- ['Upload','Extract it on compatible PHP hosting or a VPS. Point the domain to the public folder and restrict access during setup.','/docs/shared-hosting','Hosting guide'],
+ ['Prepare','Install the PHP dependencies with Composer.','/docs/start#requirements','Requirements'],
+ ['Upload','Deploy the prepared files to compatible PHP hosting or a VPS. Point the domain to the public folder and restrict access during setup.','/docs/shared-hosting','Hosting guide'],
  ['Install','Open your domain and complete the seven-step browser wizard with an empty MySQL 8 database.','/docs/installation','Installation guide'],
  ['Start managing','Sign in, review your pharmacy details, add medicines and receive your first batch.','/docs/start','First-day checklist']
 ] as [$heading,$copy,$href,$text])
-<li><span>0{{$loop->iteration}}</span><h3>{{$heading}}</h3><p>{{$copy}}</p>@if($size||!$loop->first)<a class="pc-inline" href="{{$href}}">{{$text}} <svg class="lucide" aria-hidden="true"><use href="#pc-arrow-right"/></svg></a>@endif</li>
+<li><span>0{{$loop->iteration}}</span><h3>{{$heading}}</h3><p>{{$copy}}</p><a class="pc-inline" href="{{$href}}">{{$text}} <svg class="lucide" aria-hidden="true"><use href="#pc-arrow-right"/></svg></a></li>
 @endforeach
 </ol></section>
 <section class="pc-ownership"><div class="pc-wrap pc-section">
@@ -148,11 +148,11 @@ $preview=[
 'Is PharmaComply open source?'=>'Yes. The MIT license lets you inspect, modify and redistribute the source while retaining its license notice.',
 'Is it self-hosted?'=>'Yes. You install it on your own server or hosting account and maintain the application and database.',
 'Does it require a monthly subscription?'=>'No. You do not need a PharmaComply subscription to run the application.',
-'Can I install it on shared hosting?'=>'Yes, if the host provides the required PHP extensions, MySQL 8, writable storage and a safe public document root. The release ZIP includes the dependencies for browser setup.',
+'Can I install it on shared hosting?'=>'Yes, if the host provides the required PHP extensions, MySQL 8, writable storage and a safe public document root.',
 'Does it support cPanel?'=>'The shared hosting guide includes a cPanel workflow. It has not been verified on a live cPanel host. Confirm requirements with your provider first.',
 'Does one installation support multiple pharmacies?'=>'No. Each installation manages one pharmacy. Separate pharmacies need separate installations and databases.',
 'Which database does it use?'=>'MySQL 8 with InnoDB. Use a new, empty database with a dedicated database user.',
-'How do I install PharmaComply?'=>'Download and extract the ZIP outside the web root, expose only the public directory and restrict access. Open your domain, complete the seven steps and confirm the installer is locked before publishing.',
+'How do I install PharmaComply?'=>'Prepare the application outside the web root, expose only the public directory and restrict access. Open your domain, complete the seven steps and confirm the installer is locked before publishing.',
 'How do I back up my data?'=>'Use Backups in the dashboard to create and download an encrypted snapshot. Separately save a full database export, uploads, code, configuration and the original encryption key. Test recovery on an isolated host.',
 'Can I customize the public pharmacy website?'=>'Yes. Edit the pharmacy profile, logo, contact visibility, page content, published medicines and SEO settings. Classic Medical is the bundled theme.',
 'What are the minimum system requirements?'=>'PHP 8.2+, the listed PHP extensions, MySQL 8, file uploads and writable storage and cache directories. Use HTTPS for a public site.'
@@ -160,16 +160,16 @@ $preview=[
 <details><summary>{{$question}}</summary><p>{{$answer}}</p></details>
 @endforeach
 </div></section>
-<section id="download" class="pc-download">
+<section id="installation" class="pc-download">
 <div class="pc-wrap"><small>Release candidate · v{{config('app.version')}}</small>
 <h2>Take control of your pharmacy operations.</h2>
-<p>Download PharmaComply and install it on your own hosting.</p>
-<div class="pc-actions">@include('product.cta',['label'=>'Download free'])<a class="pc-button secondary" href="/docs/installation">Read installation guide</a></div>
-<div class="pc-files">@if($size)<span>ZIP · {{$size}} MB</span>@endif @if($checksum)<a href="/downloads/{{$archive}}.sha256" download>SHA-256 checksum</a>@endif<a href="/docs/license">MIT license</a><a href="/docs/changes">Changelog</a></div>
+<p>Review the installation requirements for your hosting environment.</p>
+<div class="pc-actions">@include('product.cta')</div>
+<div class="pc-files"><a href="/docs/license">MIT license</a><a href="/docs/changes">Changelog</a></div>
 </div></section>
 </main>
 <footer class="pc-wrap pc-footer"><div>@include('product.brand')<p>Open-source software for independent pharmacies.</p></div>
-<nav aria-label="Footer"><a href="#features">Features</a><a href="#documentation">Documentation</a><a href="#download">Download</a><a href="/docs/license">License</a><a href="/docs/changes">Changelog</a><a href="/docs/recovery">Data &amp; backups</a></nav>
+<nav aria-label="Footer"><a href="#features">Features</a><a href="#documentation">Documentation</a><a href="#installation">Installation</a><a href="/docs/license">License</a><a href="/docs/changes">Changelog</a><a href="/docs/recovery">Data &amp; backups</a></nav>
 <div>PharmaComply v{{config('app.version')}} · Release candidate</div></footer>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{

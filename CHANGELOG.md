@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.2
+
+- No database migration is required. Behind a reverse proxy, configure `TRUSTED_PROXIES` as described in [INSTALLATION.md](INSTALLATION.md).
+- Update egulias/email-validator to 4.0.7 and league/commonmark to 2.12.0 for security fixes.
+- Remove obsolete 1.0.0-rc.2 ZIP and checksum downloads. Correct the application version and add PHP 8.2 and 8.3 CI for the 1.0.x branch.
+
+- Reject invalid public and admin medicine filters with HTTP 422 before querying or rendering the list.
+
+- Respect client addresses only from configured proxy IPs and CIDRs. Apply separate login limits per email and IP pair and per IP.
+
+- Revoke other administrator sessions on password changes. Keep the current login and preserve other sessions after profile-only edits. Sessions created before this update require one new login.
+
 ## 1.0.1
 
 - Open Expiry & Low Stock in a dedicated admin page with filters for stock and expiry alerts. The dashboard low-stock card opens the filtered list.

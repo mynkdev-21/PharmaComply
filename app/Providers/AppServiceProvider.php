@@ -4,9 +4,14 @@ namespace App\Providers;
 
 use App\Policies\EntryPolicy;
 use App\Services\Setup;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use Symfony\Component\Console\Input\ArgvInput;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -18,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
         config(['session.driver' => 'file', 'cache.default' => 'file', 'queue.default' => 'sync', 'app.debug' => false, 'session.encrypt' => true]);
         // The cache builder exports runtime config to a PHP file. Keep the
         // installer-managed key, database values and installed flag out of it.
-        if ($this->app->runningInConsole() && in_array((new \Symfony\Component\Console\Input\ArgvInput)->getFirstArgument(), ['config:cache', 'optimize'], true)) {
+        if ($this->app->runningInConsole() && in_array((new ArgvInput)->getFirstArgument(), ['config:cache', 'optimize'], true)) {
             return;
         }
         if (! config('app.key') && is_file(Setup::path()) && ! is_file(Setup::path('key'))) {
@@ -35,6 +40,16 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        RateLimiter::for('login', static function (Request $request): array {
+            $email = $request->input('email');
+            $email = is_string($email) ? Str::lower(trim($email)) : '';
+
+            return [
+                Limit::perMinute(20)->by('ip:'.$request->ip()),
+                Limit::perMinute(5)->by('account:'.$request->ip().':'.hash('sha256', $email)),
+            ];
+        });
+
         Paginator::useTailwind();
         Gate::define('manage', [EntryPolicy::class, 'manage']);
     }
