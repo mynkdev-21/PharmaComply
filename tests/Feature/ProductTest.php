@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\Product;
 use App\Models\Entry;
 use Tests\PharmacyCase;
 
@@ -60,24 +59,19 @@ class ProductTest extends PharmacyCase
             $this->get($path)->assertNotFound();
         }
         config(['installed' => false]);
-        foreach (['/', '/pharmacy', '/downloads/'.Product::ARCHIVE, '/previews/admin.png', '/docs/license'] as $path) {
+        foreach (['/', '/pharmacy', '/previews/admin.png', '/docs/license'] as $path) {
             $this->get($path)->assertRedirect('/install');
         }
     }
 
-    public function test_release_build_and_its_checksum_match(): void
+    public function test_retired_downloads_return_404_before_and_after_setup(): void
     {
-        $file = Product::ARCHIVE;
-        if (! is_file(base_path('dist/'.$file))) {
-            $this->get('/')->assertDontSee('/downloads/'.$file);
-            $this->get('/downloads/'.$file)->assertNotFound();
-
-            return;
+        $this->assertFalse(app('router')->has('product.download'));
+        foreach ([true, false] as $installed) {
+            config(['installed' => $installed]);
+            foreach (['PharmaComply-1.0.0-rc.2-ui.zip', 'PharmaComply-1.0.0-rc.2-ui.zip.sha256', 'other.zip'] as $file) {
+                $this->get('/downloads/'.$file)->assertNotFound();
+            }
         }
-        foreach ([$file, $file.'.sha256'] as $asset) {
-            $response = $this->get('/downloads/'.$asset)->assertDownload($asset);
-            $this->assertSame(realpath(base_path('dist/'.$asset)), $response->baseResponse->getFile()->getRealPath());
-        }
-        $this->assertSame(hash_file('sha256', base_path('dist/'.$file)), substr(file_get_contents(base_path('dist/'.$file.'.sha256')), 0, 64));
     }
 }

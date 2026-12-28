@@ -16,7 +16,6 @@ Route::middleware(Installed::class)->group(function () {
     Route::get('/', [Site::class, 'show'])->name('pharmacy.home');
     Route::redirect('pharmacy', '/', 301);
     Route::redirect('home', '/', 301);
-    Route::get('downloads/{file}', [Product::class, 'download'])->name('product.download');
     Route::get('docs/{document}', [Product::class, 'document'])->name('product.document');
     Route::get('previews/{image}.png', [Product::class, 'preview'])->name('product.preview');
 
